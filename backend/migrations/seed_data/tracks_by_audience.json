@@ -62,8 +62,8 @@
           "blocks": [
             {
               "type": "video",
-              "url": "/media/lessons/demo.mp4",
-              "poster_url": "/media/tracks/idea-validation.webp"
+              "url": "/media/lessons/service-idea-validation-02.mp4",
+              "poster_url": "/media/tracks/service-idea-validation.webp"
             },
             {
               "type": "text",
@@ -372,8 +372,8 @@
           "blocks": [
             {
               "type": "video",
-              "url": "/media/lessons/demo.mp4",
-              "poster_url": "/media/tracks/mvp-launch.webp"
+              "url": "/media/lessons/service-mvp-launch-02.mp4",
+              "poster_url": "/media/tracks/service-mvp-launch.webp"
             },
             {
               "type": "text",
@@ -682,8 +682,8 @@
           "blocks": [
             {
               "type": "video",
-              "url": "/media/lessons/demo.mp4",
-              "poster_url": "/media/tracks/first-sales.webp"
+              "url": "/media/lessons/service-first-sales-02.mp4",
+              "poster_url": "/media/tracks/service-first-sales.webp"
             },
             {
               "type": "text",
@@ -992,8 +992,8 @@
           "blocks": [
             {
               "type": "video",
-              "url": "/media/lessons/demo.mp4",
-              "poster_url": "/media/tracks/idea-validation.webp"
+              "url": "/media/lessons/startup-idea-validation-02.mp4",
+              "poster_url": "/media/tracks/startup-idea-validation.webp"
             },
             {
               "type": "text",
@@ -1302,8 +1302,8 @@
           "blocks": [
             {
               "type": "video",
-              "url": "/media/lessons/demo.mp4",
-              "poster_url": "/media/tracks/mvp-launch.webp"
+              "url": "/media/lessons/startup-mvp-launch-02.mp4",
+              "poster_url": "/media/tracks/startup-mvp-launch.webp"
             },
             {
               "type": "text",
@@ -1612,8 +1612,8 @@
           "blocks": [
             {
               "type": "video",
-              "url": "/media/lessons/demo.mp4",
-              "poster_url": "/media/tracks/first-sales.webp"
+              "url": "/media/lessons/startup-first-sales-02.mp4",
+              "poster_url": "/media/tracks/startup-first-sales.webp"
             },
             {
               "type": "text",
