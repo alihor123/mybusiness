@@ -15,6 +15,8 @@ import {
   type LearningAnswer,
 } from "../../api/learning"
 import styles from "./DiagnosticTestPage.module.css"
+import AudienceSelect, { type Audience } from "../../components/AudienceSelect/AudienceSelect"
+import { useApp } from "../../contexts/AppContext"
 
 // Заголовок и пропуск теста остаются на месте во время первой загрузки вопросов.
 function DiagnosticHeading({
@@ -56,15 +58,31 @@ function DiagnosticHeading({
 export default function DiagnosticTestPage() {
   const navigate = useNavigate()
   const { showToast } = useToast()
+  const { session, updateProfile } = useApp()
   // Загружает вопросы и сохранённый черновик диагностики.
   const resource = useCachedDiagnostic()
   // Хранит ответы формы и номер вопроса между запросами.
   const [answers, setAnswers] = useState<Record<string, LearningAnswer>>({})
   const [currentIndex, setCurrentIndex] = useState(0)
   const [busy, setBusy] = useState(false)
+  const [changingAudience, setChangingAudience] = useState(false)
   // После первого заполнения источник ответов — открытая форма.
   const hydrated = useRef(false)
   const autosave = useDraftAutosave()
+  const controlsDisabled = busy || changingAudience
+
+  // Сохраняет текущий черновик перед загрузкой теста для другой роли.
+  async function changeAudience(audience: Audience) {
+    if (session.status !== "ready" || controlsDisabled || session.profile.audience === audience) return
+    setChangingAudience(true)
+    try {
+      await autosave.flush()
+      await updateProfile({ audience })
+    } catch (error) {
+      showToast({ message: error instanceof Error ? error.message : "Не удалось сменить аудиторию", type: "error" })
+      setChangingAudience(false)
+    }
+  }
 
   useEffect(() => {
     if (!resource.data) return
@@ -78,10 +96,22 @@ export default function DiagnosticTestPage() {
     )
     setCurrentIndex(Math.max(0, index))
   }, [resource.data, navigate])
+  const audienceField = session.status === "ready" && (
+    <div className={styles.audiencePanel}>
+      <AudienceSelect
+        id="diagnostic-audience"
+        label="Тест для маршрута"
+        value={session.profile.audience}
+        disabled={controlsDisabled}
+        onChange={(audience) => void changeAudience(audience)}
+      />
+    </div>
+  )
   if (!resource.data)
     return (
       <div className={styles.page}>
         <DiagnosticHeading />
+        {audienceField}
         {resource.loading ? (
           <div className={styles.card}>
             <LoadingSkeleton variant="form" />
@@ -99,17 +129,24 @@ export default function DiagnosticTestPage() {
   const answer = answers[question.id]
   const progressPercent = Math.round(((currentIndex + 1) / questions.length) * 100)
 
+  const activeAudience = resource.data.audience
+
   // Запоминает номер текущего вопроса и ответы одним снимком.
   function queueDraft(next: Record<string, LearningAnswer>, nextQuestion: string) {
     const savedAt = Date.now()
     autosave.schedule(async () => {
-      const saved = await saveDiagnosticDraft({ answers: next, current_question_id: nextQuestion, saved_at_ms: savedAt })
+      const saved = await saveDiagnosticDraft({
+        answers: next,
+        current_question_id: nextQuestion,
+        saved_at_ms: savedAt,
+      }, activeAudience)
       resource.applyDraft(saved, savedAt)
     })
   }
 
   // Обновляет черновик после ответа и сохраняет текущий вопрос.
   function choose(value: LearningAnswer) {
+    if (controlsDisabled) return
     const next = { ...answers, [question.id]: value }
     setAnswers(next)
     queueDraft(next, question.id)
@@ -117,7 +154,7 @@ export default function DiagnosticTestPage() {
 
   // Открывает следующий вопрос сразу, сохраняя позицию в фоне.
   async function moveNext() {
-    if (busy) return
+    if (controlsDisabled) return
     if (currentIndex >= questions.length - 1) {
       await finish()
       return
@@ -129,7 +166,7 @@ export default function DiagnosticTestPage() {
 
   // Возвращается к предыдущему вопросу без ожидания сервера.
   function moveBack() {
-    if (busy) return
+    if (controlsDisabled) return
     if (currentIndex <= 0) return
     setCurrentIndex(currentIndex - 1)
     queueDraft(answers, questions[currentIndex - 1].id)
@@ -150,14 +187,14 @@ export default function DiagnosticTestPage() {
 
   // Проверяет заполнение теста и отправляет серверу полный набор ответов.
   async function finish(retry = false) {
-    if (busy || resource.data?.status === "checking") return
+    if (controlsDisabled || resource.data?.status === "checking") return
     if (questions.some((item) => !answers[item.id])) {
       showToast({ message: "Ответьте на все вопросы", type: "neutral" })
       return
     }
     setBusy(true)
     try {
-      const result = await submitDiagnostic(answers, Date.now())
+      const result = await submitDiagnostic(answers, Date.now(), activeAudience)
       autosave.cancel()
       resource.setData(result)
       if (retry || result.status === "checking") navigate("/learning/results")
@@ -174,10 +211,10 @@ export default function DiagnosticTestPage() {
 
   // Пропускает диагностику на сервере и открывает треки.
   async function skip() {
-    if (busy) return
+    if (controlsDisabled) return
     setBusy(true)
     try {
-      const result = await skipDiagnostic({ answers, current_question_id: question.id, saved_at_ms: Date.now() })
+      const result = await skipDiagnostic({ answers, current_question_id: question.id, saved_at_ms: Date.now() }, activeAudience)
       autosave.cancel()
       resource.setData(result)
       navigate("/learning")
@@ -193,14 +230,15 @@ export default function DiagnosticTestPage() {
 
   return (
     <div className={styles.page}>
-      <DiagnosticHeading onSkip={skip} hasResult={Boolean(resource.data.results)} busy={busy} />
-      <div className={styles.card}>
+      <DiagnosticHeading onSkip={skip} hasResult={Boolean(resource.data.results)} busy={controlsDisabled} />
+      {audienceField}
+      <div className={styles.card} aria-busy={changingAudience}>
         {resource.data.check_unavailable && (
           <AiActivity
             status="check_unavailable"
             message="Ответы сохранены. Повторите проверку или продолжите обучение."
             onRetry={() => void finish(true)}
-            retrying={busy}
+            retrying={controlsDisabled}
           />
         )}
         <div className={styles.progressRow}>
@@ -220,6 +258,7 @@ export default function DiagnosticTestPage() {
                 key={option.id}
                 type="button"
                 role="radio"
+                disabled={controlsDisabled}
                 aria-checked={answer === option.id}
                 className={`${styles.optionBtn} ${answer === option.id ? styles.optionBtnSelected : ""}`}
                 onClick={() => choose(option.id)}
@@ -238,6 +277,7 @@ export default function DiagnosticTestPage() {
           <textarea
             className={`${styles.optionBtn} ${styles.openAnswer}`}
             value={typeof answer === "string" ? answer : ""}
+            readOnly={controlsDisabled}
             onChange={(event) => choose(event.target.value)}
             aria-label="Ваш ответ"
           />
@@ -250,6 +290,7 @@ export default function DiagnosticTestPage() {
                 <CustomSelect
                   ariaLabel={`Соответствие для: ${item.text}`}
                   placeholder="Выберите соответствие"
+                  disabled={controlsDisabled}
                   value={typeof answer === "object" && answer ? (answer[item.id] ?? "") : ""}
                   options={(question.options?.right ?? []).map((option) => ({
                     id: option.id,
@@ -272,6 +313,7 @@ export default function DiagnosticTestPage() {
               type="button"
               name="diagnostic-navigation"
               className={styles.backBtn}
+              disabled={controlsDisabled}
               onClick={moveBack}
             >
               Назад
@@ -281,7 +323,7 @@ export default function DiagnosticTestPage() {
             type="button"
             name="diagnostic-navigation"
             className={`${styles.nextBtn} ${buttonStyles.withIcon}`}
-            disabled={busy || !hasAnswer()}
+            disabled={controlsDisabled || !hasAnswer()}
             onClick={moveNext}
           >
             {busy ? "Проверяем…" : lastQuestion ? "Завершить тест" : "Продолжить"}

@@ -75,6 +75,10 @@
   background: var(--color-white);
 }
 
+.audiencePanel {
+  width: min(100%, 390px);
+}
+
 .progressRow {
   display: flex;
   align-items: center;
@@ -242,6 +246,10 @@
 }
 
 @media (max-width: 768px) {
+  .audiencePanel {
+    width: 100%;
+  }
+
   .page {
     gap: 10px;
     padding-bottom: 16px;

@@ -14,6 +14,11 @@
   flex-shrink: 0;
 }
 
+.audienceRow {
+  width: min(100%, 390px);
+  margin-top: 6px;
+}
+
 .scrollBody {
   flex: 1;
   min-height: 0;
@@ -195,6 +200,9 @@
 }
 
 @media (max-width: 768px) {
+  .audienceRow {
+    width: 100%;
+  }
   .page {
     gap: 10px;
   }

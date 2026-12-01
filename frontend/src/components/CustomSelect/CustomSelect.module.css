@@ -50,6 +50,13 @@
   outline: none;
 }
 
+.trigger:disabled {
+  border-color: var(--color-border);
+  background: var(--color-soft);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
 .valueText {
   flex: 1;
   min-width: 0;
