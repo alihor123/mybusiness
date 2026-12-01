@@ -39,6 +39,7 @@ export default function TracksPage() {
     }
   }
 
+  // Сохраняет роль в профиле. Новый маршрут загружается в отдельном кэше.
   async function changeAudience(audience: Audience) {
     if (session.status !== "ready" || changingAudience || session.profile.audience === audience) return
     setChangingAudience(true)
@@ -53,16 +54,6 @@ export default function TracksPage() {
   return (
     <div className={styles.page}>
       <div className={styles.fixedTop}>
-        {session.status === "ready" && (
-          <div className={styles.audienceRow}>
-            <AudienceSelect
-              id="learning-audience"
-              value={session.profile.audience}
-              disabled={changingAudience}
-              onChange={(audience) => void changeAudience(audience)}
-            />
-          </div>
-        )}
         {diagnostic.data?.status === "checking" && (
           <AiActivity
             compact
@@ -106,6 +97,17 @@ export default function TracksPage() {
                 : "Пройти входной тест"}
           </button>}
         </div>
+        {session.status === "ready" && (
+          <div className={styles.audienceRow}>
+            <AudienceSelect
+              id="learning-audience"
+              label="Ваш маршрут"
+              value={session.profile.audience}
+              disabled={changingAudience}
+              onChange={(audience) => void changeAudience(audience)}
+            />
+          </div>
+        )}
       </div>
       <div className={styles.scrollBody}>
         <div className={styles.grid}>

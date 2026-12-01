@@ -1,4 +1,4 @@
-import styles from "./AudienceSelect.module.css"
+import CustomSelect from "../CustomSelect/CustomSelect"
 
 export type Audience = "student" | "self_employed" | "startup"
 
@@ -26,19 +26,13 @@ export default function AudienceSelect({
   label?: string
 }) {
   return (
-    <label className={styles.field} htmlFor={id}>
-      <span className={styles.label}>{label}</span>
-      <select
-        className={styles.select}
-        id={id}
-        value={value}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.value as Audience)}
-      >
-        {audienceOptions.map((option) => (
-          <option key={option.value} value={option.value}>{option.label}</option>
-        ))}
-      </select>
-    </label>
+    <CustomSelect
+      id={id}
+      label={label}
+      value={value}
+      disabled={disabled}
+      options={audienceOptions.map((option) => ({ id: option.value, label: option.label }))}
+      onChange={(selectedValue) => onChange(selectedValue as Audience)}
+    />
   )
 }

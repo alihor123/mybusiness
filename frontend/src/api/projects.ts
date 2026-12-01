@@ -109,10 +109,10 @@ export async function searchMentors(
 }
 export const getMentor = (id: string, signal?: AbortSignal) =>
   request<MentorOut>(`/mentors/${id}`, { signal })
-export const getRecommendations = (id: string, questionnaire: ProjectQuestionnaire) =>
+export const getRecommendations = (id: string) =>
   request<{ recommendations: Recommendation[] }>(`/projects/${id}/mentor-recommendations`, {
     method: "POST",
-    body: questionnaire,
+    body: {},
   })
 export const listApplications = (projectId: string, signal?: AbortSignal) =>
   request<ApplicationOut[]>(`/projects/${projectId}/applications`, { signal })

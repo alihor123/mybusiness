@@ -45,35 +45,32 @@ export default function MentorMatchingPage() {
       project.data.mentor_request,
   )
   const visibleReasons = recommendations?.visible ? recommendations.reasons : null
-  const candidates = useMemo(
-    () =>
-      (mentors.data ?? []).filter(
-        (mentor) => mentor.active && (visibleReasons === null || mentor.id in visibleReasons),
-      ),
-    [mentors.data, visibleReasons],
-  )
+  const candidates = useMemo(() => {
+    const active = (mentors.data ?? []).filter((mentor) => mentor.active)
+    if (!visibleReasons) return active
+    const byId = new Map(active.map((mentor) => [mentor.id, mentor]))
+    return Object.keys(visibleReasons).flatMap((id) => {
+      const mentor = byId.get(id)
+      return mentor ? [mentor] : []
+    })
+  }, [mentors.data, visibleReasons])
 
+  // Берёт рекомендации по сохранённой анкете проекта.
   async function match() {
     if (!project.data || !complete || matching || recommendations) return
     setMatching(true)
     setMatchingError(false)
     try {
-      const result = await getRecommendations(projectId, {
-        title: project.data.title,
-        industry: project.data.industry,
-        stage: project.data.stage,
-        audience: project.data.audience,
-        problem: project.data.problem,
-        solution_benefit: project.data.solution_benefit,
-        mentor_request: project.data.mentor_request,
-      })
-      if (result.recommendations.length) {
-        setSelected(null)
-        setRecommendations({
-          reasons: Object.fromEntries(result.recommendations.map((item) => [item.mentor_id, item.reason])),
-          visible: true,
-        })
+      const result = await getRecommendations(projectId)
+      if (!result.recommendations.length) {
+        showToast({ message: "Подходящих рекомендаций нет. Выберите наставника из каталога.", type: "neutral" })
+        return
       }
+      setSelected(null)
+      setRecommendations({
+        reasons: Object.fromEntries(result.recommendations.map((item) => [item.mentor_id, item.reason])),
+        visible: true,
+      })
     } catch (error) {
       setMatchingError(true)
     } finally {

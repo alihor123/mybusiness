@@ -9,6 +9,7 @@ export type SelectOption = {
 }
 
 type CustomSelectProps = {
+  id?: string
   label?: string
   ariaLabel?: string
   placeholder?: string
@@ -21,6 +22,7 @@ type CustomSelectProps = {
 
 // Кастомный доступный выпадающий список на React Aria Components вместо нативного select.
 export default function CustomSelect({
+  id,
   label,
   ariaLabel,
   placeholder = "Выберите значение",
@@ -32,6 +34,7 @@ export default function CustomSelect({
 }: CustomSelectProps) {
   return (
     <Select
+      id={id}
       className={styles.root}
       aria-label={label ? undefined : (ariaLabel ?? placeholder)}
       placeholder={placeholder}

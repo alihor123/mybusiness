@@ -9,10 +9,12 @@ import { LoadingSkeleton, ResourceError } from "../../components/AsyncState/Asyn
 import { createProject, getProject, updateProject, type ProjectQuestionnaire } from "../../api/projects"
 import { fetchLearningProgress } from "../../api/learning"
 import styles from "./ProjectBriefPage.module.css"
-import AudienceSelect, { type Audience } from "../../components/AudienceSelect/AudienceSelect"
+import AudienceSelect from "../../components/AudienceSelect/AudienceSelect"
 import { useApp } from "../../contexts/AppContext"
 
-const blankBrief: Omit<ProjectQuestionnaire, "project_audience"> & { project_audience: Audience } = {
+type BriefTextField = Exclude<keyof ProjectQuestionnaire, "project_audience">
+
+const blankBrief: ProjectQuestionnaire = {
   title: "",
   industry: "",
   stage: "",
@@ -56,7 +58,7 @@ export default function ProjectBriefPage() {
       mentor_request: project.data.mentor_request ?? "",
       project_audience: project.data.project_audience ?? profileAudience,
     })
-  }, [project.data])
+  }, [project.data, profileAudience])
 
   // Создаёт проект перед первым сохранением анкеты.
   async function ensureProject() {
@@ -90,7 +92,7 @@ export default function ProjectBriefPage() {
   }
 
   // Изменения существующего проекта уходят через короткую паузу.
-  function field(key: keyof ProjectQuestionnaire, value: string) {
+  function field<Key extends keyof ProjectQuestionnaire>(key: Key, value: NonNullable<ProjectQuestionnaire[Key]>) {
     const next = { ...form, [key]: value }
     const id = projectId ?? createdProjectId
     setForm(next)
@@ -101,7 +103,7 @@ export default function ProjectBriefPage() {
   }
 
   const fields: Array<{
-    key: keyof ProjectQuestionnaire
+    key: BriefTextField
     label: string
     multiline?: boolean
     placeholder: string
@@ -173,12 +175,12 @@ export default function ProjectBriefPage() {
           <div className={styles.formGrid}>
             <AudienceSelect
               id="project-audience"
-              label="Аудитория проекта"
-              value={form.project_audience as Audience}
+              label="Роль в проекте"
+              value={form.project_audience}
               disabled={busy || isAccompaniment}
               onChange={(value) => field("project_audience", value)}
             />
-            {isAccompaniment && <div className={styles.infoBanner} role="note">Аудитория проекта закреплена при начале сопровождения и уже не меняется.</div>}
+            {isAccompaniment && <div className={styles.infoBanner} role="note">Роль закреплена при начале работы с наставником.</div>}
             {fields.map(({ key, label, multiline, placeholder }) => (
               <label key={key} className={styles.field}>
                 <span className={styles.label}>{label}</span>

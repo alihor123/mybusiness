@@ -102,7 +102,7 @@ async def test_project_mentoring_flow(client, tmp_path, monkeypatch):
 
         app.dependency_overrides[get_deepseek] = Available
         response = await client.post(
-            f"{project}/mentor-recommendations", headers=headers, json=payload
+            f"{project}/mentor-recommendations", headers=headers, json={}
         )
         assert response.status_code == 200, response.text
         assert [row["mentor_id"] for row in response.json()["recommendations"]] == [aid, bid]

@@ -16,6 +16,7 @@
 
 .audienceRow {
   width: min(100%, 390px);
+  margin-top: 6px;
 }
 
 .scrollBody {

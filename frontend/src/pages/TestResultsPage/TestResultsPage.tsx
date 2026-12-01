@@ -63,11 +63,11 @@ export default function TestResultsPage() {
       <div className={styles.headingRow}>
         <div className={styles.headingCol}>
           <div className={styles.title} role="heading" aria-level={1}>РЕЗУЛЬТАТ ТЕСТА</div>
+          {data && <div className={styles.audienceLabel}>Маршрут «{audienceLabel(data.audience)}»</div>}
           <div className={styles.subtitle}>
             Результат показывает стартовый уровень и помогает выбрать объём обучения. Это ориентир для маршрута.
           </div>
         </div>
-        {data && <div className={styles.audienceLabel}>Маршрут: {audienceLabel(data.audience)}</div>}
         {results && (
           <button type="button" className={styles.retakeBtn} disabled={busy} onClick={() => void retake()}>
             {busy ? "Подождите…" : "Пройти тест заново"}
