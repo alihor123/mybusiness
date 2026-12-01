@@ -35,6 +35,7 @@ class FakeAI:
             self.fail_first = False
             raise CheckUnavailable("temporary")
         if result_type is FreeScores:
+            assert all(item['reference_answer'] for item in data)
             return FreeScores(scores={item["id"]: True for item in data})
         if result_type is CheckDecision:
             return CheckDecision(accepted=True, remarks=[])
