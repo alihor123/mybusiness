@@ -172,6 +172,35 @@
   background: var(--color-white);
 }
 
+.statusPill.skeletonFill,
+.cardBtn.skeletonFill,
+.skeletonTitle,
+.skeletonDescription,
+.skeletonDetail {
+  background: var(--color-soft);
+}
+
+.skeletonTitle,
+.skeletonDescription,
+.skeletonDetail {
+  border-radius: var(--radius-sm);
+}
+
+.skeletonTitle {
+  height: 24px;
+  max-width: 78%;
+}
+
+.skeletonDescription {
+  height: 42px;
+  max-width: 90%;
+}
+
+.skeletonDetail {
+  height: 17px;
+  max-width: 64%;
+}
+
 .cardTopRow {
   display: flex;
   align-items: flex-start;
@@ -374,6 +403,18 @@
     padding: 10px;
     gap: 8px;
     border-radius: var(--radius-md);
+  }
+
+  .skeletonTitle {
+    height: 18px;
+  }
+
+  .skeletonDescription {
+    height: 32px;
+  }
+
+  .skeletonDetail {
+    height: 13px;
   }
 
   .cardTitle {

@@ -110,21 +110,24 @@ export default function TracksPage() {
         )}
       </div>
       <div className={styles.scrollBody}>
-        <div className={styles.grid}>
-          {tracks.loading && (
-            <div className={styles.skeletonGrid} role="status" aria-label="Загружаем треки">
-              {Array.from({ length: 3 }, (_, index) => (
-                <div className={styles.card} key={index} aria-hidden="true">
-                  <div className={`${styles.imageWrap} ${styles.placeholder}`} />
-                  <div className={`${styles.placeholder} ${styles.headingPlaceholder}`} />
-                  <div className={`${styles.placeholder} ${styles.descriptionPlaceholder}`} />
-                  <div className={`${styles.placeholder} ${styles.actionPlaceholder}`} />
-                </div>
-              ))}
+        <div
+          className={styles.grid}
+          role={tracks.loading ? "status" : undefined}
+          aria-label={tracks.loading ? "Загружаем треки" : undefined}
+        >
+          {tracks.loading && Array.from({ length: 3 }, (_, index) => (
+            <div className={styles.card} key={index} aria-hidden="true">
+              <div className={`${styles.imageWrap} ${styles.placeholder}`} />
+              <div className={`${styles.placeholder} ${styles.headingPlaceholder}`} />
+              <div className={`${styles.placeholder} ${styles.descriptionPlaceholder}`} />
+              <div className={`${styles.placeholder} ${styles.progressPlaceholder}`} />
+              <div className={styles.cardFooter}>
+                <div className={`${styles.placeholder} ${styles.actionPlaceholder}`} />
+              </div>
             </div>
-          )}
+          ))}
           {tracks.error && !tracks.data && (
-            <div className={styles.skeletonGrid}>
+            <div className={styles.gridMessage}>
               <ResourceError message={tracks.error} retry={tracks.reload} />
             </div>
           )}

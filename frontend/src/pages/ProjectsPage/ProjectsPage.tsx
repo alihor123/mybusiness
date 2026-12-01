@@ -5,7 +5,7 @@ import PlusIcon from "../../assets/icons/plus.svg?react"
 import CloseIcon from "../../assets/icons/close.svg?react"
 import { useToast } from "../../contexts/ToastContext"
 import useResource from "../../hooks/useResource"
-import { LoadingSkeleton, ResourceError, EmptyState } from "../../components/AsyncState/AsyncState"
+import { ResourceError, EmptyState } from "../../components/AsyncState/AsyncState"
 import { createProject, deleteProject, listProjects } from "../../api/projects"
 import { ApiError } from "../../api/client"
 import { fetchLearningProgress } from "../../api/learning"
@@ -101,7 +101,21 @@ export default function ProjectsPage() {
         )}
       </div>
       <div className={styles.scrollArea}>
-        {projects.loading && !projects.data && <LoadingSkeleton variant="cards" />}
+        {projects.loading && !projects.data && (
+          <div className={styles.grid} role="status" aria-label="Загружаем проекты">
+            {Array.from({ length: 3 }, (_, index) => (
+              <div key={index} className={styles.card} aria-hidden="true">
+                <div className={styles.skeletonTitle} />
+                <div className={`${styles.statusPill} ${styles.skeletonFill}`} />
+                <div className={styles.skeletonDescription} />
+                <div className={styles.spacer} />
+                <div className={styles.divider} />
+                <div className={styles.skeletonDetail} />
+                <div className={`${styles.cardBtn} ${styles.skeletonFill}`} />
+              </div>
+            ))}
+          </div>
+        )}
         {projects.error && <ResourceError message={projects.error} retry={projects.reload} />}
         {visibleProjects?.length === 0 && (
           <EmptyState message="У вас пока нет проектов." />

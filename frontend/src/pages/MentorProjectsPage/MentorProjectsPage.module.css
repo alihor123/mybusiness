@@ -39,6 +39,59 @@
   background: var(--color-white);
 }
 
+.skeletonCard {
+  min-height: 520px;
+}
+
+.skeletonBlock {
+  border-radius: var(--radius-sm);
+  background: var(--color-soft);
+}
+
+.skeletonTitle {
+  width: 68%;
+  height: 29px;
+}
+
+.skeletonStatus {
+  width: 44%;
+  height: 34px;
+  border-radius: var(--radius-pill);
+}
+
+.skeletonDescription {
+  width: 100%;
+  height: 48px;
+}
+
+.skeletonDescriptionShort {
+  width: 72%;
+  height: 18px;
+}
+
+.skeletonSection {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.skeletonLine {
+  width: 78%;
+  height: 18px;
+}
+
+.skeletonInput {
+  width: 100%;
+  height: 38px;
+}
+
+.skeletonButton {
+  width: 100%;
+  height: 46px;
+  border-radius: var(--radius-pill);
+}
+
 .cardTitle {
   font-size: 24px;
   font-weight: 600;
@@ -159,6 +212,40 @@
     padding: 12px;
     gap: 8px;
     border-radius: 10px;
+  }
+
+  .skeletonCard {
+    min-height: 0;
+  }
+
+  .skeletonTitle {
+    height: 20px;
+  }
+
+  .skeletonStatus {
+    height: 26px;
+  }
+
+  .skeletonDescription {
+    height: 36px;
+  }
+
+  .skeletonDescriptionShort,
+  .skeletonLine {
+    height: 14px;
+  }
+
+  .skeletonSection {
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  .skeletonInput {
+    height: 34px;
+  }
+
+  .skeletonButton {
+    height: 36px;
   }
 
   .cardTitle {

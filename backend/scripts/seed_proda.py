@@ -32,6 +32,15 @@ ACCOMPANIMENT_PROJECT_ID = UUID("00000000-0000-4000-8000-000000000022")
 DRAFT_PROJECT_ID = UUID("00000000-0000-4000-8000-000000000023")
 PROJECTS_FILE = Path(__file__).resolve().parents[1] / "seed_data" / "demo" / "proda_projects.json"
 LEARNING_ANSWERS_FILE = Path(__file__).resolve().parents[1] / "seed_data" / "demo" / "proda_learning_answers.json"
+PARTIAL_LEARNING_FILE = Path(__file__).resolve().parents[1] / "seed_data" / "demo" / "proda_partial_learning.json"
+PARTIAL_TRACK_COUNTS = {
+    "service-idea-validation": 3,
+    "service-mvp-launch": 4,
+    "service-first-sales": 6,
+    "startup-idea-validation": 4,
+    "startup-mvp-launch": 5,
+    "startup-first-sales": 6,
+}
 
 
 async def create_user(db: AsyncSession, password_hash: str) -> None:
@@ -262,6 +271,84 @@ async def seed_completed_attempts(db: AsyncSession) -> None:
         db.add(attempt)
 
 
+async def seed_partial_audience_progress(db: AsyncSession) -> None:
+    """Give demo Ivan a small, repeatable start in both additional routes."""
+    await lock_user(db, USER_ID)
+    answers = json.loads(PARTIAL_LEARNING_FILE.read_text(encoding="utf-8"))
+    tracks = list(
+        await db.scalars(
+            select(Track)
+            .where(Track.audience.in_([Audience.SELF_EMPLOYED.value, Audience.STARTUP.value]))
+            .order_by(Track.audience, Track.position)
+        )
+    )
+    if not tracks:
+        raise RuntimeError("Additional audience tracks are missing. Apply the content migrations first.")
+    found = {track.id for track in tracks}
+    if found != set(PARTIAL_TRACK_COUNTS):
+        raise RuntimeError("Expected all six additional audience tracks. Apply the content migrations first.")
+
+    for track in tracks:
+        steps = list(
+            await db.scalars(
+                select(Step).where(Step.track_id == track.id).order_by(Step.position)
+            )
+        )
+        count = PARTIAL_TRACK_COUNTS[track.id]
+        if len(steps) <= count:
+            raise RuntimeError(f"Learning steps are missing for track: {track.id}")
+
+        # A track with any learner activity may contain real edits. Leave all of
+        # it alone, including its current position and attempts.
+        has_activity = await db.scalar(
+            select(Credit.step_id).where(
+                Credit.user_id == USER_ID, Credit.step_id.in_([step.id for step in steps])
+            ).limit(1)
+        )
+        has_activity = has_activity or await db.scalar(
+            select(Attempt.id).where(
+                Attempt.user_id == USER_ID, Attempt.step_id.in_([step.id for step in steps])
+            ).limit(1)
+        )
+        has_activity = has_activity or await db.scalar(
+            select(Draft.step_id).where(
+                Draft.user_id == USER_ID, Draft.step_id.in_([step.id for step in steps])
+            ).limit(1)
+        )
+        if has_activity:
+            continue
+
+        for step in steps[:count]:
+            attempt_id = None
+            if step.type not in {"theory", "video"}:
+                answer = answers.get(step.id)
+                if answer is None and step.type in {"choice", "matching"}:
+                    answer = step.answer_key
+                if answer is None:
+                    raise RuntimeError(f"Demo answer is missing for learning step: {step.id}")
+                attempt = Attempt(
+                    user_id=USER_ID,
+                    step_id=step.id,
+                    number=1,
+                    request_key=f"proda-partial-{step.id}",
+                    answer=answer,
+                    status="accepted",
+                    remarks=[],
+                )
+                db.add(attempt)
+                await db.flush()
+                attempt_id = attempt.id
+            db.add(
+                Credit(
+                    user_id=USER_ID,
+                    step_id=step.id,
+                    attempt_id=attempt_id,
+                    credited_at=utcnow(),
+                )
+            )
+        await db.flush()
+
+
 async def main() -> None:
     hashed = await hash_password(secrets.token_urlsafe(48))
     async with get_session_factory()() as db, db.begin():
@@ -274,6 +361,7 @@ async def main() -> None:
         else:
             await seed_existing_showcase_if_present(db)
         await seed_completed_attempts(db)
+        await seed_partial_audience_progress(db)
     print(f"PRODA demo account ready: {USER_EMAIL}")
 
 

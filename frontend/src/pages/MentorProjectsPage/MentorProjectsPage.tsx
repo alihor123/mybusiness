@@ -110,6 +110,33 @@ function MentorProjectCard({ project }: { project: ProjectOut }) {
   )
 }
 
+// Сохраняет сетку карточек и место для задач и встречи до получения проектов.
+function MentorProjectsSkeleton() {
+  return (
+    <div className={styles.grid} role="status" aria-label="Загружаем проекты">
+      {Array.from({ length: 2 }, (_, index) => (
+        <div key={index} className={`${styles.card} ${styles.skeletonCard}`} aria-hidden="true">
+          <div className={`${styles.skeletonBlock} ${styles.skeletonTitle}`} />
+          <div className={`${styles.skeletonBlock} ${styles.skeletonStatus}`} />
+          <div className={`${styles.skeletonBlock} ${styles.skeletonDescription}`} />
+          <div className={`${styles.skeletonBlock} ${styles.skeletonDescriptionShort}`} />
+          <div className={styles.skeletonSection}>
+            <div className={`${styles.skeletonBlock} ${styles.skeletonLine}`} />
+            <div className={`${styles.skeletonBlock} ${styles.skeletonLine}`} />
+          </div>
+          <div className={styles.skeletonSection}>
+            <div className={`${styles.skeletonBlock} ${styles.skeletonLine}`} />
+            <div className={`${styles.skeletonBlock} ${styles.skeletonInput}`} />
+            <div className={`${styles.skeletonBlock} ${styles.skeletonInput}`} />
+            <div className={`${styles.skeletonBlock} ${styles.skeletonInput}`} />
+            <div className={`${styles.skeletonBlock} ${styles.skeletonButton}`} />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 // Показывает подтверждённые сервером проекты наставника.
 export default function MentorProjectsPage() {
   const { data, loading, error, reload } = useResource("mentor-projects", listProjects)
@@ -122,7 +149,7 @@ export default function MentorProjectsPage() {
         <div className={styles.subtitle}>Проекты учеников и работы, ожидающие проверки.</div>
       </div>
       {error && <ResourceError message={error} retry={reload} />}
-      {loading && !data && <LoadingSkeleton variant="cards" count={2} />}
+      {loading && !data && <MentorProjectsSkeleton />}
       {data && (projects.length === 0
         ? <EmptyState message="Пока нет проектов на сопровождении" />
         : <div className={styles.grid}>{projects.map((project) => <MentorProjectCard key={project.id} project={project} />)}</div>)}
